@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
+const isStaticExport = process.env.STATIC_EXPORT === 'true'
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+
 const nextConfig = {
+  // Static export mode for GitHub Pages fallback (games only, no API routes).
+  // Cloudflare Pages uses the default server mode with full API support.
+  ...(isStaticExport ? { output: 'export', trailingSlash: true } : {}),
+  ...(basePath ? { basePath } : {}),
   compress: true,
   devIndicators: false,
   poweredByHeader: false,

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/server.mjs --dev",
     "build": "next build",
+    "build:static": "STATIC_EXPORT=true next build",
     "start": "node scripts/server.mjs",
     "predev": "npm run prepare:customization && node scripts/prepare-proxy.mjs && node scripts/audit-games.mjs",
     "prebuild": "npm run prepare:customization && node scripts/prepare-proxy.mjs && node scripts/audit-games.mjs",

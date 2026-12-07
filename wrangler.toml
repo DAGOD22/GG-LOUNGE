@@ -1,0 +1,17 @@
+# Cloudflare Pages configuration for GG-Lounge
+# Docs: https://developers.cloudflare.com/pages/framework-guides/nextjs/
+name = "gg-lounge"
+compatibility_date = "2024-11-01"
+
+[build]
+command = "pnpm build"
+output = ".next"
+
+[build.environment]
+NODE_VERSION = "24"
+PNPM_VERSION = "12.5.1"
+
+# Pages Functions directory (for API routes that can run on Workers)
+# Next.js API routes are handled by the Next.js adapter, not here.
+# This is reserved for future custom Workers if needed.
+# functions_dir = "functions"
