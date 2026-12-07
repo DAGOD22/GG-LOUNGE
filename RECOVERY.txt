@@ -1,0 +1,126 @@
+================================================================================
+GG-LOUNGE — RECOVERY FILE
+================================================================================
+Read this whole file. It tells you exactly what survived, what is gone,
+and how to get GG-Lounge back online. Everything you need is in this ONE file.
+
+--------------------------------------------------------------------------------
+1. WHAT HAPPENED
+--------------------------------------------------------------------------------
+Your school Google account was deleted, so your Vercel account (which used
+that login) is gone too. Vercel paused/deleted the *deployed website*.
+
+--------------------------------------------------------------------------------
+2. WHAT SURVIVED  (you lost NOTHING except secrets)
+--------------------------------------------------------------------------------
+[OK] ALL of your code is on GitHub: https://github.com/DAGOD22/GG-LOUNGE
+[OK] All 247 games, all pages, all features — 100% intact.
+[OK] The branch "newest-real-wroking-update" is the working version.
+[OK] Logging out of Arena CANNOT delete anything. Your code is on GitHub.
+
+--------------------------------------------------------------------------------
+3. WHAT IS GONE  (secrets — they were ONLY in Vercel, never in the code)
+--------------------------------------------------------------------------------
+Your API keys and passwords lived in the Vercel dashboard. They were never
+saved into the code, so they cannot be recovered from GitHub or from here.
+You must create NEW ones. Section 5 lists every single one and where to get
+each one FREE. It takes about 10 minutes.
+
+DO NOT put real secrets into GitHub. If you commit a real key to a public
+repo, anyone can steal it. Keep secrets in the .env file on your server only.
+
+--------------------------------------------------------------------------------
+4. HOW TO GET GG-LOUNGE BACK ONLINE  (free forever, all features)
+--------------------------------------------------------------------------------
+You need a free Oracle Cloud VM (2 CPUs, 12 GB RAM, 10 TB/month traffic,
+free for life). Full guide: deploy/oracle/README.md
+
+Step 1. Sign up at https://signup.oraclecloud.com (pick Sydney or Melbourne).
+        Create an instance: Ubuntu 24.04, shape VM.Standard.A1.Flex,
+        2 OCPUs, 12 GB RAM. Save the SSH key. Note the Public IP.
+
+Step 2. Console -> Networking -> VCN -> Security Lists -> Default ->
+        Add Ingress Rule:  Source 0.0.0.0/0, TCP, ports 80 and 443.
+
+Step 3. SSH into the VM:
+          ssh -i YOUR_KEY ubuntu@YOUR_VM_IP
+
+Step 4. Run ONE command (it downloads, builds and starts everything):
+          curl -fsSL https://raw.githubusercontent.com/DAGOD22/GG-LOUNGE/arena/f47e206b-gg-lounge/deploy/oracle/install.sh | bash
+
+Step 5. Paste the .env values from Section 5 into the file it creates:
+          nano ~/gg-lounge/.env.local
+          sudo systemctl restart gg-lounge
+
+Step 6. (Optional, for HTTPS) Get a free subdomain at https://www.duckdns.org,
+        point it at your VM IP, then re-run:
+          bash ~/gg-lounge/deploy/oracle/install.sh yourname.duckdns.org
+
+Done. Your site is live at https://yourname.duckdns.org with ALL 247 games,
+the proxy, accounts, leaderboard, saves and chat working.
+
+--------------------------------------------------------------------------------
+5. EVERY SECRET YOU NEED  (copy this whole block into .env.local)
+--------------------------------------------------------------------------------
+Replace each "PASTE_YOUR_..." with a real value. Only ADMIN_PASSWORD is
+required. Everything else is optional — leave it commented out if you don't
+have it yet. The site runs without them.
+
+--- REQUIRED ---
+NODE_ENV=production
+PORT=3000
+ADMIN_PASSWORD=PASTE_YOUR_NEW_ADMIN_PASSWORD_HERE
+  ^^^ Pick any password you want. This is the /admin login. Make it strong.
+
+--- SITE ADDRESS (set to your real URL) ---
+NEXT_PUBLIC_SITE_URL=https://yourname.duckdns.org
+WISP_ALLOWED_ORIGINS=https://yourname.duckdns.org
+
+--- DATABASE (optional — without it, the app uses a built-in JSON store) ---
+# DATABASE_URL=postgresql://user:password@host:5432/dbname
+  ^^^ Free Postgres: https://neon.tech (sign up, copy the connection string).
+      Or install Postgres on the same VM — see deploy/oracle/README.md.
+
+--- ACCOUNTS / LOGIN (optional) ---
+# BETTER_AUTH_SECRET=PASTE_A_LONG_RANDOM_STRING_HERE
+  ^^^ Generate one: https://generate-random.org (64 characters).
+
+--- GG-GPT AI CHAT (optional — pick ONE provider) ---
+# GG_GPT_KEY=PASTE_YOUR_KEY_HERE
+# GROQ_API_KEY=PASTE_YOUR_KEY_HERE
+  ^^^ Free key: https://console.groq.com (free tier, no card needed).
+# OPENROUTER_API_KEY=PASTE_YOUR_KEY_HERE
+  ^^^ Free key: https://openrouter.ai (free models available).
+# ZAI_API_KEY=PASTE_YOUR_KEY_HERE
+  ^^^ Free key: https://z.ai (Zhipu AI).
+
+--- CHATVERSE (optional) ---
+# CHATVERSE_PASSWORD=PASTE_YOUR_PASSWORD_HERE
+
+--- DO NOT SET THESE (they are set automatically / not needed) ---
+# VERCEL, VERCEL_URL, NETLIFY, AWS_LAMBDA_FUNCTION_NAME, POSTGRES_URL,
+# POSTGRES_PRISMA_URL, DATABASE_URL_UNPOOLED, POSTGRES_URL_NON_POOLING,
+# GH_TOKEN, GITHUB_TOKEN, DATA_DIR, GG_DIAG_TOKEN, GG_INSECURE_FETCH,
+# GG_LOCAL_WISP, GG_VIDEO_HOST, NEXT_PUBLIC_BASE_PATH, STATIC_EXPORT,
+# NEXT_PUBLIC_ANNOUNCEMENT_DOC_URL, NEXT_PUBLIC_GOOGLE_VERIFICATION,
+# GG_GPT_MODEL, ZAI_BASE_URL, ZAI_MODEL, ZAI_VISION_MODEL, Z_AI_API_KEY
+
+--------------------------------------------------------------------------------
+6. QUICK CHECKS AFTER DEPLOY
+--------------------------------------------------------------------------------
+[ ] Open https://yourname.duckdns.org — homepage loads
+[ ] Open a game — it plays
+[ ] Open /admin — log in with your ADMIN_PASSWORD
+[ ] Open /proxy — the web proxy loads (needs HTTPS from Step 6)
+
+--------------------------------------------------------------------------------
+7. UPDATING THE SITE LATER
+--------------------------------------------------------------------------------
+  cd ~/gg-lounge && git pull && npm install && npm run build
+  sudo systemctl restart gg-lounge
+
+================================================================================
+END OF RECOVERY FILE — your code is safe on GitHub. Secrets must be recreated
+using Section 5. The Oracle VM in Section 4 is free forever and runs the
+ENTIRE app, including the proxy that Vercel/Cloudflare cannot run.
+================================================================================
