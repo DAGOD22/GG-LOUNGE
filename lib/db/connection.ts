@@ -22,7 +22,32 @@ export function getDatabaseUrl(): string | null {
     process.env.DATABASE_URL_UNPOOLED,
     process.env.POSTGRES_PRISMA_URL,
     process.env.POSTGRES_URL_NON_POOLING,
+    // Neon/Vercel integration may prefix names with the project name (e.g. GG_LOUNGE_...).
+    process.env.GG_LOUNGE_DATABASE_URL,
+    process.env.GG_LOUNGE_POSTGRES_URL,
+    process.env.GG_LOUNGE_DATABASE_URL_UNPOOLED,
+    process.env.GG_LOUNGE_POSTGRES_PRISMA_URL,
+    process.env.GG_LOUNGE_POSTGRES_URL_NON_POOLING,
+    process.env.GG_LOUNGE_POSTGRES_URL_NO_SSL,
   ];
+
+  // Defensive fallback: accept any env var that ends with a known DB URL key.
+  // This covers integration-prefixed names (e.g. GG_LOUNGE_DATABASE_URL) without
+  // hardcoding every possible prefix.
+  const knownSuffixes = [
+    "DATABASE_URL",
+    "POSTGRES_URL",
+    "DATABASE_URL_UNPOOLED",
+    "POSTGRES_PRISMA_URL",
+    "POSTGRES_URL_NON_POOLING",
+  ];
+  for (const [key, value] of Object.entries(process.env)) {
+    if (!value) continue;
+    if (knownSuffixes.some((suffix) => key === suffix || key.endsWith(`_${suffix}`))) {
+      if (!candidates.includes(value)) candidates.push(value);
+    }
+  }
+
   for (const raw of candidates) {
     const value = raw?.trim();
     if (!value) continue;
