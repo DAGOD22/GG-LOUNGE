@@ -24,7 +24,6 @@ export async function setUserState(id:string, state: Omit<UserState,'id'|'update
   const full: UserState = { id, ...state, updatedAt: new Date().toISOString() }
   if(getMode()==="postgres"){
     try{
-      await pgQuery('CREATE TABLE IF NOT EXISTS user_state (id TEXT PRIMARY KEY, payload TEXT NOT NULL, updatedAt TIMESTAMPTZ NOT NULL DEFAULT NOW())')
       await pgQuery('INSERT INTO user_state (id,payload) VALUES ($1,$2) ON CONFLICT (id) DO UPDATE SET payload=EXCLUDED.payload, updatedAt=NOW()',[id, JSON.stringify(full)])
     }catch{}
     return full
@@ -185,6 +184,11 @@ export async function deleteSession(token:string): Promise<void>{
   })
 }
 export async function getUserFromToken(token:string): Promise<AuthUser|null>{
+  if(!token) return null
+  if(getMode()==="postgres"){
+    const rows=await pgQuery<any>(`SELECT u.id, u.username, u.username_lower as "usernameLower", u.password_hash as "passwordHash", u.favorite_food_hash as "favoriteFoodHash", u.favorite_food_norm as "favoriteFoodNorm", u.created_at as "createdAt" FROM auth_session s JOIN auth_user u ON u.id = s.user_id WHERE s.token=$1 AND s.expires_at > NOW() LIMIT 1`,[token])
+    return rows[0] as AuthUser || null
+  }
   const sess=await getSession(token)
   if(!sess) return null
   return findAuthUserById(sess.userId)

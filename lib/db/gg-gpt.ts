@@ -41,35 +41,8 @@ export interface GgMemory {
 }
 
 async function ensurePgSchema() {
-  await pgQuery(`
-    CREATE TABLE IF NOT EXISTS "gg_chat" (
-      "id" TEXT PRIMARY KEY,
-      "userId" TEXT NOT NULL,
-      "title" TEXT NOT NULL DEFAULT 'New chat',
-      "archived" BOOLEAN NOT NULL DEFAULT FALSE,
-      "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE INDEX IF NOT EXISTS "gg_chat_user_idx" ON "gg_chat" ("userId", "updatedAt" DESC);
-    CREATE TABLE IF NOT EXISTS "gg_message" (
-      "id" TEXT PRIMARY KEY,
-      "chatId" TEXT NOT NULL,
-      "userId" TEXT NOT NULL,
-      "role" TEXT NOT NULL,
-      "content" TEXT NOT NULL,
-      "meta" TEXT,
-      "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE INDEX IF NOT EXISTS "gg_message_chat_idx" ON "gg_message" ("chatId", "createdAt");
-    CREATE TABLE IF NOT EXISTS "gg_memory" (
-      "id" TEXT PRIMARY KEY,
-      "userId" TEXT NOT NULL,
-      "fact" TEXT NOT NULL,
-      "source" TEXT NOT NULL DEFAULT 'chat',
-      "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE INDEX IF NOT EXISTS "gg_memory_user_idx" ON "gg_memory" ("userId");
-  `);
+  // Tables are created by the main schema migration (connection.ts).
+  // pgQuery() already calls migrate(), so no per-call DDL is needed here.
 }
 
 /* ------------------------------- chats ------------------------------- */

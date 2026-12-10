@@ -15,7 +15,11 @@ import type { DbMode } from "./core";
  * URL if the integration hands us one without a scheme or with a dbname that
  * the pooled endpoint does not accept.
  */
+let cachedDatabaseUrl: string | null | undefined;
+
 export function getDatabaseUrl(): string | null {
+  if (cachedDatabaseUrl !== undefined) return cachedDatabaseUrl;
+
   const candidates = [
     process.env.DATABASE_URL,
     process.env.POSTGRES_URL,
@@ -58,12 +62,14 @@ export function getDatabaseUrl(): string | null {
       if (!parsed.searchParams.get("sslmode") && !/localhost|127\.0\.0\.1/.test(parsed.hostname)) {
         parsed.searchParams.set("sslmode", "require");
       }
-      return parsed.href;
+      cachedDatabaseUrl = parsed.href;
+      return cachedDatabaseUrl;
     } catch {
       continue;
     }
   }
-  return null;
+  cachedDatabaseUrl = null;
+  return cachedDatabaseUrl;
 }
 
 /** True when this process can't persist anything (serverless, no database). */
@@ -91,6 +97,69 @@ export function getPool(): Pool {
 }
 
 let migratePromise: Promise<void> | null = null;
+let schemaReady = false;
+
+// Bump when SCHEMA_STATEMENTS / REPAIR_STATEMENTS / LEGACY_ROOM_ID_STATEMENTS change.
+const SCHEMA_VERSION = 3;
+
+/**
+ * Cheap probe to avoid paying 70+ sequential DDL round-trips on every
+ * serverless cold start when the schema is already applied.
+ *
+ * Uses a small schema_meta version marker (written after successful migration).
+ * On existing DBs without schema_meta this falls back to a one-query structural
+ * probe; if that confirms the schema is present we record the version and skip.
+ */
+async function isSchemaReady(): Promise<boolean> {
+  if (schemaReady) return true;
+  try {
+    const res = await getPool().query<{ v: number }>(
+      `SELECT v FROM schema_meta WHERE id = 1 LIMIT 1`,
+    );
+    if ((res.rows?.[0]?.v ?? 0) >= SCHEMA_VERSION) {
+      schemaReady = true;
+      return true;
+    }
+  } catch {
+    // schema_meta doesn't exist yet — try structural probe below.
+  }
+
+  try {
+    const res = await getPool().query<{ ok: boolean }>(
+      `SELECT (
+         EXISTS (
+           SELECT 1 FROM information_schema.tables
+           WHERE table_schema = 'public' AND table_name = 'chat_media'
+         )
+         AND EXISTS (
+           SELECT 1 FROM information_schema.columns
+           WHERE table_schema = 'public' AND table_name = 'chat_message' AND column_name = 'room'
+         )
+       ) AS ok`,
+    );
+    if (res.rows?.[0]?.ok) {
+      // Schema is present but no version marker yet; record it so future cold
+      // starts skip with a single cheap query.
+      try {
+        await getPool().query(
+          `CREATE TABLE IF NOT EXISTS schema_meta (id INT PRIMARY KEY, v INT NOT NULL)`,
+        );
+        await getPool().query(
+          `INSERT INTO schema_meta (id, v) VALUES (1, $1)
+           ON CONFLICT (id) DO UPDATE SET v = EXCLUDED.v`,
+          [SCHEMA_VERSION],
+        );
+      } catch {
+        // Non-fatal: we'll probe again next cold start.
+      }
+      schemaReady = true;
+      return true;
+    }
+  } catch {
+    // Probe failed (fresh DB or connectivity issue) — fall through to full migration.
+  }
+  return false;
+}
 
 /**
  * Run a migration script one statement at a time.
@@ -358,6 +427,35 @@ export const SCHEMA_STATEMENTS = `
           "name" TEXT NOT NULL DEFAULT '',
           "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+        CREATE TABLE IF NOT EXISTS "user_state" (
+          "id" TEXT PRIMARY KEY,
+          "payload" TEXT NOT NULL,
+          "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS "gg_chat" (
+          "id" TEXT PRIMARY KEY,
+          "userId" TEXT NOT NULL,
+          "title" TEXT NOT NULL DEFAULT 'New chat',
+          "archived" BOOLEAN NOT NULL DEFAULT FALSE,
+          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS "gg_message" (
+          "id" TEXT PRIMARY KEY,
+          "chatId" TEXT NOT NULL,
+          "userId" TEXT NOT NULL,
+          "role" TEXT NOT NULL,
+          "content" TEXT NOT NULL,
+          "meta" TEXT,
+          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS "gg_memory" (
+          "id" TEXT PRIMARY KEY,
+          "userId" TEXT NOT NULL,
+          "fact" TEXT NOT NULL,
+          "source" TEXT NOT NULL DEFAULT 'chat',
+          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
 `;
 
 /**
@@ -404,6 +502,9 @@ export const REPAIR_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS "chat_room_last_idx" ON "chat_room" ("last_at" DESC)`,
   `CREATE INDEX IF NOT EXISTS "chat_message_room_idx" ON "chat_message" ("room", "id")`,
   `CREATE INDEX IF NOT EXISTS "chat_media_created_idx" ON "chat_media" ("created_at" DESC)`,
+  `CREATE INDEX IF NOT EXISTS "gg_chat_user_idx" ON "gg_chat" ("userId", "updatedAt" DESC)`,
+  `CREATE INDEX IF NOT EXISTS "gg_message_chat_idx" ON "gg_message" ("chatId", "createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "gg_memory_user_idx" ON "gg_memory" ("userId")`,
 ];
 
 /**
@@ -461,7 +562,23 @@ export async function applySchema(
 export function migrate(): Promise<void> {
   if (getMode() !== "postgres") return Promise.resolve();
   if (!migratePromise) {
-    migratePromise = applySchema((sql) => getPool().query(sql)).then(
+    migratePromise = (async () => {
+      if (await isSchemaReady()) return;
+      await applySchema((sql) => getPool().query(sql));
+      try {
+        await getPool().query(
+          `CREATE TABLE IF NOT EXISTS schema_meta (id INT PRIMARY KEY, v INT NOT NULL)`,
+        );
+        await getPool().query(
+          `INSERT INTO schema_meta (id, v) VALUES (1, $1)
+           ON CONFLICT (id) DO UPDATE SET v = EXCLUDED.v`,
+          [SCHEMA_VERSION],
+        );
+      } catch {
+        // Non-fatal: schema itself is applied; next cold start may re-probe.
+      }
+      schemaReady = true;
+    })().then(
       () => undefined,
       (err) => {
         migratePromise = null;
