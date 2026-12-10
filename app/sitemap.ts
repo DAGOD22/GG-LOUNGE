@@ -22,12 +22,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   const staticPages: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/'), lastModified: now, changeFrequency: 'daily', priority: 1 },
-    { url: absoluteUrl('/privacy'), lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
-    { url: absoluteUrl('/terms'), lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
+    { url: absoluteUrl('/gg-gpt'), lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
+    { url: absoluteUrl('/request-game'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     // The tools page is a genuine landing page for search — people look for
     // "qr code generator" and "unit converter" by name, not by brand.
     { url: absoluteUrl('/tools'), lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-    { url: absoluteUrl('/games/youtube'), lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
+    { url: absoluteUrl('/privacy'), lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
+    { url: absoluteUrl('/terms'), lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
   ]
   const gameSeoUrls: MetadataRoute.Sitemap = games.map(g => ({
     url: absoluteUrl(`/g/${g.id}`),

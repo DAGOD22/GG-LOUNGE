@@ -116,11 +116,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               '@context': 'https://schema.org',
               '@type': 'WebSite',
               name: 'GG-Lounge',
-              alternateName: 'GG Lounge',
+              alternateName: ['GG Lounge', 'GG-Lounge Games'],
               url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
               description: SITE_DESCRIPTION,
-              publisher: { '@type': 'Organization', name: 'GG-Lounge Studios' },
-              potentialAction: { '@type': 'SearchAction', target: '/?q={search_term_string}', 'query-input': 'required name=search_term_string' },
+              inLanguage: 'en',
+              publisher: {
+                '@type': 'Organization',
+                name: 'GG-Lounge Studios',
+                url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
+              },
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/?q={search_term_string}`,
+                'query-input': 'required name=search_term_string',
+              },
             }),
           }}
         />
