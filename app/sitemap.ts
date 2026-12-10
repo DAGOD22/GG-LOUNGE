@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   const staticPages: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/'), lastModified: now, changeFrequency: 'daily', priority: 1 },
+    { url: absoluteUrl('/games'), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: absoluteUrl('/gg-gpt'), lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: absoluteUrl('/request-game'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     // The tools page is a genuine landing page for search — people look for

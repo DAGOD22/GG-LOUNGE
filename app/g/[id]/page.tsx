@@ -168,8 +168,9 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
             </li>
           ))}
         </ul>
-        <p style={{marginTop:14, fontSize:14}}>
-          <Link href={`/?q=${encodeURIComponent(g.genre)}`} style={{color:'#111', fontWeight:700}}>Browse more {g.genre.toLowerCase()} games on GG-Lounge →</Link>
+        <p style={{marginTop:14, fontSize:14, display:'flex', gap:16, flexWrap:'wrap'}}>
+          <Link href={`/?q=${encodeURIComponent(g.genre)}`} style={{color:'#111', fontWeight:700}}>Browse more {g.genre.toLowerCase()} games →</Link>
+          <Link href="/games" style={{color:'#111', fontWeight:700}}>See all games →</Link>
         </p>
       </nav>
     </main>
