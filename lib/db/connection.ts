@@ -15,10 +15,12 @@ import type { DbMode } from "./core";
  * URL if the integration hands us one without a scheme or with a dbname that
  * the pooled endpoint does not accept.
  */
-let cachedDatabaseUrl: string | null | undefined;
+let cachedDatabaseUrl: string | undefined;
 
 export function getDatabaseUrl(): string | null {
-  if (cachedDatabaseUrl !== undefined) return cachedDatabaseUrl;
+  // Cache positive resolutions (prod/serverless). Don't cache "not found" so
+  // tests/local runs that set env vars later in the same process still work.
+  if (cachedDatabaseUrl) return cachedDatabaseUrl;
 
   const candidates = [
     process.env.DATABASE_URL,
@@ -68,8 +70,7 @@ export function getDatabaseUrl(): string | null {
       continue;
     }
   }
-  cachedDatabaseUrl = null;
-  return cachedDatabaseUrl;
+  return null;
 }
 
 /** True when this process can't persist anything (serverless, no database). */
@@ -100,15 +101,15 @@ let migratePromise: Promise<void> | null = null;
 let schemaReady = false;
 
 // Bump when SCHEMA_STATEMENTS / REPAIR_STATEMENTS / LEGACY_ROOM_ID_STATEMENTS change.
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 /**
  * Cheap probe to avoid paying 70+ sequential DDL round-trips on every
  * serverless cold start when the schema is already applied.
  *
  * Uses a small schema_meta version marker (written after successful migration).
- * On existing DBs without schema_meta this falls back to a one-query structural
- * probe; if that confirms the schema is present we record the version and skip.
+ * If the marker is missing or behind, we run the full idempotent migration once
+ * and then record the current version.
  */
 async function isSchemaReady(): Promise<boolean> {
   if (schemaReady) return true;
@@ -121,42 +122,7 @@ async function isSchemaReady(): Promise<boolean> {
       return true;
     }
   } catch {
-    // schema_meta doesn't exist yet — try structural probe below.
-  }
-
-  try {
-    const res = await getPool().query<{ ok: boolean }>(
-      `SELECT (
-         EXISTS (
-           SELECT 1 FROM information_schema.tables
-           WHERE table_schema = 'public' AND table_name = 'chat_media'
-         )
-         AND EXISTS (
-           SELECT 1 FROM information_schema.columns
-           WHERE table_schema = 'public' AND table_name = 'chat_message' AND column_name = 'room'
-         )
-       ) AS ok`,
-    );
-    if (res.rows?.[0]?.ok) {
-      // Schema is present but no version marker yet; record it so future cold
-      // starts skip with a single cheap query.
-      try {
-        await getPool().query(
-          `CREATE TABLE IF NOT EXISTS schema_meta (id INT PRIMARY KEY, v INT NOT NULL)`,
-        );
-        await getPool().query(
-          `INSERT INTO schema_meta (id, v) VALUES (1, $1)
-           ON CONFLICT (id) DO UPDATE SET v = EXCLUDED.v`,
-          [SCHEMA_VERSION],
-        );
-      } catch {
-        // Non-fatal: we'll probe again next cold start.
-      }
-      schemaReady = true;
-      return true;
-    }
-  } catch {
-    // Probe failed (fresh DB or connectivity issue) — fall through to full migration.
+    // schema_meta doesn't exist yet, or DB not reachable — run migration.
   }
   return false;
 }
