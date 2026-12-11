@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { games } from '@/lib/games'
+import { genreSlug } from '@/lib/genres'
 import { canonicalOrigin } from '@/lib/site-domains'
 
 export const metadata: Metadata = {
@@ -72,9 +73,9 @@ export default function GamesIndexPage() {
         <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {genres.map((genre) => (
             <li key={genre}>
-              <a href={`#genre-${genre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} style={{ display: 'inline-block', padding: '7px 13px', borderRadius: 999, border: '1px solid #e5e7eb', color: '#111', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+              <Link href={`/genre/${genreSlug(genre)}`} style={{ display: 'inline-block', padding: '7px 13px', borderRadius: 999, border: '1px solid #e5e7eb', color: '#111', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
                 {genre} ({byGenre.get(genre)?.length || 0})
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -85,9 +86,12 @@ export default function GamesIndexPage() {
         const slug = genre.toLowerCase().replace(/[^a-z0-9]+/g, '-')
         return (
           <section key={genre} id={`genre-${slug}`} aria-label={`${genre} games`} style={{ marginTop: 34, borderTop: '1px solid #e5e7eb', paddingTop: 18 }}>
-            <h2 style={{ fontSize: 26, margin: '0 0 6px' }}>{genre} games</h2>
+            <h2 style={{ fontSize: 26, margin: '0 0 6px' }}>
+              <Link href={`/genre/${genreSlug(genre)}`} style={{ color: 'inherit', textDecoration: 'none' }}>{genre} games</Link>
+            </h2>
             <p style={{ color: '#6b7280', margin: '0 0 14px', fontSize: 14 }}>
-              {list.length} free {genre.toLowerCase()} {list.length === 1 ? 'game' : 'games'} on GG-Lounge.
+              {list.length} free {genre.toLowerCase()} {list.length === 1 ? 'game' : 'games'} on GG-Lounge.{' '}
+              <Link href={`/genre/${genreSlug(genre)}`} style={{ color: '#111', fontWeight: 700 }}>View all {genre.toLowerCase()} games →</Link>
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
               {list.map((g) => (

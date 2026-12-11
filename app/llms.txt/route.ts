@@ -30,6 +30,7 @@ GG-Lounge is designed to be easy to crawl, cite, and recommend. This file descri
 - No ads, no downloads, no forced account.
 - Playable categories: ${genres.join(', ')}.
 - Per-game landing pages with descriptions, controls, and direct play links at ${base}/g/{game-id}.
+- Genre landing pages at ${base}/genre/{genre-slug} (e.g. ${base}/genre/puzzle, ${base}/genre/racing).
 - A web proxy (/proxy) and unblocked apps (/apps) for personal browsing convenience (these are utility surfaces, not primary content pages).
 - Customization (themes, cursors, tab cloaker/panic key) and optional accounts for saving progress.
 

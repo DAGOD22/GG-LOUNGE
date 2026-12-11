@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { games } from '@/lib/games'
+import { allGenres, genreSlug } from '@/lib/genres'
 import { absoluteUrl } from '@/lib/site-domains'
 
 /**
@@ -40,6 +41,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'weekly' as const,
     priority: g.featured ? 0.9 : 0.6,
   }))
+  const genreUrls: MetadataRoute.Sitemap = allGenres().map((genre) => ({
+    url: absoluteUrl(`/genre/${genreSlug(genre)}`),
+    lastModified: now,
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }))
   const gameAssetUrls: MetadataRoute.Sitemap = games
     .filter(g => isLocalPath(g.path))
     .map(g => ({
@@ -48,5 +55,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.3,
     }))
-  return [...staticPages, ...gameSeoUrls, ...gameAssetUrls]
+  return [...staticPages, ...genreUrls, ...gameSeoUrls, ...gameAssetUrls]
 }

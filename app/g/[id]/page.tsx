@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { games } from '@/lib/games'
+import { genreSlug } from '@/lib/genres'
 import { canonicalOrigin } from '@/lib/site-domains'
 import { sessionLabel } from '@/lib/site-kit'
 import { estimatedSessionMinutes, similarGames, whyThisGame } from '@/lib/site-extras'
@@ -91,7 +92,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'GG-Lounge', item: base + '/' },
-      { '@type': 'ListItem', position: 2, name: g.genre, item: base + '/?q=' + encodeURIComponent(g.genre) },
+      { '@type': 'ListItem', position: 2, name: `${g.genre} Games`, item: `${base}/genre/${genreSlug(g.genre)}` },
       { '@type': 'ListItem', position: 3, name: g.title, item: pageUrl },
     ],
   }
@@ -108,7 +109,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
       <nav aria-label="Breadcrumb" style={{fontSize:13, color:'#6b7280', marginBottom:10}}>
         <Link href="/" style={{color:'#6b7280', textDecoration:'none'}}>GG-Lounge</Link>
         <span aria-hidden="true"> / </span>
-        <Link href={`/?q=${encodeURIComponent(g.genre)}`} style={{color:'#6b7280', textDecoration:'none'}}>{g.genre}</Link>
+        <Link href={`/genre/${genreSlug(g.genre)}`} style={{color:'#6b7280', textDecoration:'none'}}>{g.genre} games</Link>
         <span aria-hidden="true"> / </span>
         <span style={{color:'#111'}}>{g.title}</span>
       </nav>
@@ -169,7 +170,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
           ))}
         </ul>
         <p style={{marginTop:14, fontSize:14, display:'flex', gap:16, flexWrap:'wrap'}}>
-          <Link href={`/?q=${encodeURIComponent(g.genre)}`} style={{color:'#111', fontWeight:700}}>Browse more {g.genre.toLowerCase()} games →</Link>
+          <Link href={`/genre/${genreSlug(g.genre)}`} style={{color:'#111', fontWeight:700}}>Browse more {g.genre.toLowerCase()} games →</Link>
           <Link href="/games" style={{color:'#111', fontWeight:700}}>See all games →</Link>
         </p>
       </nav>

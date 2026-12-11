@@ -115,6 +115,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM site summary" />
         <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLM full game catalog" />
+        <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="GG-Lounge Games RSS Feed" />
         <link rel="author" href="/humans.txt" />
         <link rel="preconnect" href="https://www.bing.com" />
         <link rel="preconnect" href="https://www.google.com" />
