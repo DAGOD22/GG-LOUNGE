@@ -147,6 +147,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
         <CustomizationProvider><GameBridgeProvider><PresenceProvider>{children}</PresenceProvider></GameBridgeProvider></CustomizationProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && <SpeedInsights />}
       </body>
     </html>
   )
