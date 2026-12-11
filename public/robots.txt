@@ -1,9 +1,20 @@
 # GG-Lounge — https://gg-lounge.vercel.app
 #
-# Everything the catalogue serves is meant to be indexed: the game landing
-# pages are the site's real search traffic. Private surfaces (admin, the gate,
-# the proxy itself, anything account-scoped) are excluded because indexing them
-# either leaks moderation data or creates duplicate content for no benefit.
+# GG-Lounge is a free browser arcade (250+ self-hosted games). Public game and
+# content pages are open to search engines, AI crawlers, social bots, and
+# archival bots. Private/operator surfaces and proxied browsing sessions are
+# excluded.
+#
+# Welcome crawlers (allowed by the rules below): Googlebot, Bingbot, Slurp,
+# DuckDuckBot, Baiduspider, YandexBot, Applebot, GPTBot, ChatGPT-User,
+# OAI-SearchBot, ClaudeBot, anthropic-ai, PerplexityBot, Perplexity-User,
+# Google-Extended, CCBot, cohere-ai, Meta-ExternalAgent, FacebookBot,
+# Twitterbot, LinkedInBot, Discordbot, and others following standard robots.txt.
+#
+# Machine-readable resources:
+#   Sitemap: https://gg-lounge.vercel.app/sitemap.xml
+#   LLM site summary: https://gg-lounge.vercel.app/llms.txt
+#   LLM full game catalog: https://gg-lounge.vercel.app/llms-full.txt
 
 User-agent: *
 Allow: /
@@ -11,11 +22,13 @@ Allow: /g/
 Allow: /games/
 Allow: /gg-gpt
 Allow: /request-game
+Allow: /tools
 Allow: /privacy
 Allow: /terms
+Allow: /llms.txt
+Allow: /llms-full.txt
 
-# Proxied browsing sessions and app frames: infinite duplicate URLs, no value
-# in an index, and not something a crawler should be able to open.
+# Proxied browsing sessions and app frames: infinite/duplicate URLs, no index value.
 Disallow: /proxy
 Disallow: /apps
 Disallow: /uv/
@@ -29,9 +42,7 @@ Disallow: /admin
 Disallow: /gate
 Disallow: /banned
 
-# The link directory is a reference page, not a landing page. Indexing it would
-# put 250 near-duplicate game listings into search results next to the real
-# library, which is the duplicate-content problem the sitemap exists to avoid.
+# Reference page (not a landing page) — avoids duplicate game listings.
 Disallow: /secret-link-doc
 
 # Assets carry no indexable text; crawling them only burns crawl budget.

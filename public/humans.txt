@@ -1,0 +1,18 @@
+/* TEAM */
+Name: GG-Lounge Studios
+Site: https://gg-lounge.vercel.app
+Location: Internet
+
+/* SITE */
+Name: GG-Lounge
+Description: Free, ad-free browser arcade with 250+ self-hosted games, web proxy, custom themes, and GG-GPT.
+URL: https://gg-lounge.vercel.app
+Repository: https://github.com/DAGOD22/GG-LOUNGE
+Standards: HTML5, CSS3, JavaScript, TypeScript, Next.js
+Accessibility: Keyboard navigation, skip links, semantic landmarks, ARIA labels
+
+/* POLICIES */
+Crawlers: Welcome (see /robots.txt)
+AI/LLM summary: /llms.txt
+Full game catalog (machine-readable): /llms-full.txt
+Sitemap: /sitemap.xml

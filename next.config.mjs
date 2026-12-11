@@ -35,6 +35,7 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
+          { key: 'Link', value: '<https://gg-lounge.vercel.app/sitemap.xml>; rel="sitemap"; type="application/xml", <https://gg-lounge.vercel.app/llms.txt>; rel="alternate"; type="text/plain"; title="LLM site summary"' },
         ],
       },
       // 3.2 GB of game assets used to be served with no Cache-Control at all,

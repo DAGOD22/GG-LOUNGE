@@ -30,6 +30,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl('/tools'), lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: absoluteUrl('/privacy'), lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
     { url: absoluteUrl('/terms'), lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
+    // Machine-readable discovery endpoints for LLMs/AI agents.
+    { url: absoluteUrl('/llms.txt'), lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
+    { url: absoluteUrl('/llms-full.txt'), lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
   ]
   const gameSeoUrls: MetadataRoute.Sitemap = games.map(g => ({
     url: absoluteUrl(`/g/${g.id}`),

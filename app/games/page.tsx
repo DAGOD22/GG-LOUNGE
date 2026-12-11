@@ -39,9 +39,19 @@ export default function GamesIndexPage() {
     })),
   }
 
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'GG-Lounge', item: `${base}/` },
+      { '@type': 'ListItem', position: 2, name: 'All Games', item: `${base}/games` },
+    ],
+  }
+
   return (
     <main style={{ maxWidth: 1100, margin: '40px auto', padding: '0 20px', fontFamily: 'system-ui' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <nav aria-label="Breadcrumb" style={{ fontSize: 13, color: '#6b7280', marginBottom: 10 }}>
         <Link href="/" style={{ color: '#6b7280', textDecoration: 'none' }}>GG-Lounge</Link>
         <span aria-hidden="true"> / </span>

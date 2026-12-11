@@ -76,7 +76,21 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: ['/og-image.png'],
   },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  referrer: 'strict-origin-when-cross-origin',
+  other: {
+    'ai-content-declaration': 'human-curated game catalog; see /llms.txt for machine-readable site summary',
+  },
   verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined },
   category: 'games',
   generator: 'GG-Lounge',
@@ -99,6 +113,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM site summary" />
+        <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLM full game catalog" />
+        <link rel="author" href="/humans.txt" />
         <link rel="preconnect" href="https://www.bing.com" />
         <link rel="preconnect" href="https://www.google.com" />
         <link rel="apple-touch-icon" href="/apple-icon.png" />
@@ -115,22 +132,48 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              name: 'GG-Lounge',
-              alternateName: ['GG Lounge', 'GG-Lounge Games'],
-              url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
-              description: SITE_DESCRIPTION,
-              inLanguage: 'en',
-              publisher: {
-                '@type': 'Organization',
-                name: 'GG-Lounge Studios',
-                url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
-              },
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/?q={search_term_string}`,
-                'query-input': 'required name=search_term_string',
-              },
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/#organization`,
+                  name: 'GG-Lounge Studios',
+                  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
+                  logo: {
+                    '@type': 'ImageObject',
+                    url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/icon.svg`,
+                  },
+                  sameAs: ['https://github.com/DAGOD22/GG-LOUNGE'],
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/#website`,
+                  name: 'GG-Lounge',
+                  alternateName: ['GG Lounge', 'GG-Lounge Games'],
+                  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
+                  description: SITE_DESCRIPTION,
+                  inLanguage: 'en',
+                  publisher: { '@id': `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/#organization` },
+                  potentialAction: {
+                    '@type': 'SearchAction',
+                    target: {
+                      '@type': 'EntryPoint',
+                      urlTemplate: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/?q={search_term_string}`,
+                    },
+                    'query-input': 'required name=search_term_string',
+                  },
+                },
+                {
+                  '@type': 'WebApplication',
+                  '@id': `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/#app`,
+                  name: 'GG-Lounge',
+                  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app',
+                  applicationCategory: 'GameApplication',
+                  operatingSystem: 'Any',
+                  description: SITE_DESCRIPTION,
+                  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+                  publisher: { '@id': `${process.env.NEXT_PUBLIC_SITE_URL || 'https://gg-lounge.vercel.app'}/#organization` },
+                },
+              ],
             }),
           }}
         />
