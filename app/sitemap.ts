@@ -4,21 +4,13 @@ import { allGenres, genreSlug } from '@/lib/genres'
 import { absoluteUrl } from '@/lib/site-domains'
 
 /**
- * Only URLs that are actually this site's own pages belong in here.
+ * Sitemap contains only indexable, canonical landing pages.
  *
- * A sitemap entry is a promise to a crawler: "this is a document". Eleven games
- * are `proxy` entries whose `path` is an external site (https://state.io/ and
- * friends) — those were being concatenated onto the canonical origin and shipped
- * as `/g…https://state.io/`, which is a malformed `<loc>` and a 404. The rule
- * below is the general form of that bug: a sitemap URL must start with `/` and
- * must not carry a scheme or a query.
+ * Do NOT include raw game asset URLs (/games/.../index.html). Those are iframe
+ * game payloads, not landing pages — the SEO landing page for each game is
+ * /g/{id}. Including asset URLs bloats the sitemap and sends crawlers to pages
+ * that should not be indexed as standalone results.
  */
-function isLocalPath(pathname: string): boolean {
-  if (!pathname || !pathname.startsWith('/') || pathname.startsWith('//')) return false
-  // Reject anything that still carries a scheme after the slash, e.g. "/https://x".
-  return !pathname.slice(1).includes('://')
-}
-
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   const staticPages: MetadataRoute.Sitemap = [
@@ -35,25 +27,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl('/llms.txt'), lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
     { url: absoluteUrl('/llms-full.txt'), lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
   ]
-  const gameSeoUrls: MetadataRoute.Sitemap = games.map(g => ({
-    url: absoluteUrl(`/g/${g.id}`),
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: g.featured ? 0.9 : 0.6,
-  }))
   const genreUrls: MetadataRoute.Sitemap = allGenres().map((genre) => ({
     url: absoluteUrl(`/genre/${genreSlug(genre)}`),
     lastModified: now,
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }))
-  const gameAssetUrls: MetadataRoute.Sitemap = games
-    .filter(g => isLocalPath(g.path))
-    .map(g => ({
-      url: absoluteUrl(g.path),
-      lastModified: now,
-      changeFrequency: 'monthly' as const,
-      priority: 0.3,
-    }))
-  return [...staticPages, ...genreUrls, ...gameSeoUrls, ...gameAssetUrls]
+  const gameSeoUrls: MetadataRoute.Sitemap = games.map(g => ({
+    url: absoluteUrl(`/g/${g.id}`),
+    lastModified: now,
+    changeFrequency: 'weekly' as const,
+    priority: g.featured ? 0.9 : 0.6,
+  }))
+  return [...staticPages, ...genreUrls, ...gameSeoUrls]
 }
